@@ -1,79 +1,9 @@
-# Scholera — Mobile Course Dashboard
+Scholera - Mobile Course Dashboard
 
-A phone-first dashboard for **CS 240 (Data Structures & Algorithms)** built with **React Native (Expo)** and a small local **Node.js + Express** server.
+A phone-first dashboard for CS 240 (Data Structures & Algorithms) built with React Native (Expo) and a small local Node.js + Express server.
 
 It is designed around how professors actually check on a class from their phone: walking between lectures, sitting on a train, or standing in a hallway on spotty Wi-Fi.
 
----
-
-## Project Layout
-
-- `server/` — Local fake API with 45 students, 9 graded items, pagination (20 per page), a 5-second student detail delay, simulated network failures, and the "Ask the Class" backend.
-- `mobile/` — Expo React Native (TypeScript) mobile app with Overview, Gradebook, One Student, Ask the Class, and offline caching.
-
----
-
-## How to Run
-
-### 1. Start the API Server
-```bash
-cd server
-npm install
-cp .env.example .env
-npm test
-npm start
-```
-Fill in the environment settings inside `server/.env` before starting if needed. The server runs on `http://localhost:4000`.
-
-### 2. Start the Mobile App
-In a second terminal:
-```bash
-cd mobile
-npm install
-npx expo start
-```
-Scan the QR code with **Expo Go** on your phone (same Wi-Fi network), or press `w` to open it in a browser. If your phone cannot reach the auto-detected IP, tap **Network** in the app's top banner to set your machine's LAN URL.
-
----
-
-## Choices & Tradeoffs
-
-### 1. Why the Gradebook Isn't a Sideways Table
-Scrolling 45 rows × 9 columns sideways on a phone forces you to constantly lose either the student's name or the assignment header, and it falls apart when phone text size is turned up.
-
-Instead, the Gradebook gives you two phone-friendly views:
-- **By Student:** Each student is a vertical card showing their name, overall grade, missing/late alert pills, and a wrapped 9-item grid (`Q1–Q5`, `A1–A3`, `MT`). Every tile shows both color and a short label (`18/20`, `16·L2`, `0·MISS`, `PEND`). Tapping any tile opens a quick inline preview of the exact score and penalty without leaving the list.
-- **By Item (Pivot):** A quick toggle lets you pick one item (like `Quiz 5`) and scan all 45 students vertically, filtered by `Missing`, `Late`, `Not Graded`, or `Graded`.
-
-### 2. Grading Rules & Assumptions
-- **Category weights:** Quizzes `30%`, Assignments `40%`, Midterm `30%`.
-- **Late work:** Loses `10%` of the earned score per day late, capped at `50%` (`effectiveScore = rawScore * (1 - min(0.50, 0.10 * daysLate))`).
-- **Missing work:** Counts as `0`.
-- **Not graded yet:** Excluded from the calculation until graded. If an entire category has nothing graded yet for a student, the remaining active category weights are scaled proportionally so their current grade reflects graded work only.
-
-### 3. Handling Bad Wi-Fi & the 5-Second Delay
-- **Pagination (20 per page):** Page 1 loads first. If Page 2 or 3 fails, already-loaded students stay usable on screen with a **Retry Next Page** card at the bottom.
-- **5-second student detail screen:** Tapping a student opens their profile immediately using the summary we already have, while a non-blocking banner loads class rank, attendance, and TA notes in the background.
-- **Local caching:** Responses are saved in `AsyncStorage`. If the network drops, the app shows cached data with a clear timestamped banner (`Offline/Cached`) and a **Retry** button.
-- **Failure switch:** Defaults to ~10% random failures and can be switched to 70% high-failure mode via `FAILURE_MODE=high`, `?fail=high`, or the **Network** modal inside the app.
-
-### 4. "Ask the Class" & Refusals
-- Answers come strictly from tool queries against the real 45-student dataset—never guessed numbers.
-- Supports app actions like filtering the Gradebook (e.g., *"show me everyone below 60%"*) or opening a student's profile.
-- **What it refuses:** Editing, curving, or excusing grades (mobile is read-only), exporting or sharing private student info publicly, and unrelated tasks like writing exam questions.
-
-### 5. Large Text Accessibility
-Cards, headers, triage boxes, the 9-item micro-grid, and bottom tabs use `flexWrap` and `minHeight` instead of fixed heights, so increasing the phone's font size to maximum reflows the layout cleanly without cutting off text.
-
----
-
-## What I Left Off the Phone (and Why)
-
-1. **Inline grade editing & late overrides:** Entering scores on a small screen on the move without full rubric context or an audit trail is too risky.
-2. **Bulk CSV exports & rubric builders:** Heavy spreadsheet setup belongs on a laptop.
-3. **Full code/file submission viewers:** Reading multi-file coding assignments on a phone is painful; surfacing missing alerts, TA feedback, and quick triage is what actually helps between classes.
-
-## What I'd Build Next
-- Automated UI layout tests at maximum OS font scaling (`fontScale = 2.0`).
-- Offline-queued "flag for TA follow-up" notes that sync once Wi-Fi returns.
-- A quick pre-lecture morning summary for newly missing work.
+Project Layout
+server/ - Local fake API with 45 students, 9 graded items, pagination (20 per page), a 5-second student detail delay, simulated network failures, and the "Ask the Class" backend.
+mobile/ - Expo React Native (TypeScript) mobile app with Overview, Gradebook, One Student, Ask the Class, and offline caching.
